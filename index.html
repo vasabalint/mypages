@@ -1,630 +1,565 @@
 <!DOCTYPE html>
 <html lang="hu">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Menzafood - Házias Ízek</title>
-    <!-- Tailwind CSS for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React and ReactDOM -->
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <!-- Babel to compile JSX in the browser -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        font-family: 'Inter', sans-serif;
-        background-color: #FAFAFA;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      .map-hover:hover {
-        opacity: 0.9;
-        transform: scale(1.02);
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
-  }
-}
-</script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MenzaFood — Házias Ízek | Fót Heti Menü & Ebédkalkulátor</title>
+  <meta name="description" content="MenzaFood önkiszolgáló étterem Fóton (2151 Fót, Csaba utca 16.). Házias levesek, főzelékek, frissensültek és házi desszertek minden hétköznap 9:00–15:00 között." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-  <body>
-    <div id="root"></div>
+<body>
+  <a href="#menu" class="skip-link">Ugrás a heti menühöz</a>
 
-    <script type="text/babel">
-      const { useState, useEffect } = React;
+  <!-- Sticky Site Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="MenzaFood főoldal">
+        <svg class="brand-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="#FEF3C7" stroke="#EAB308" stroke-width="3" />
+          <path d="M50 14C31 14 15 30 15 50C15 69 29 86 50 86C71 86 85 69 85 50C85 41 81 33 76 28L81 37L89 37L76 23C68 17 59 14 50 14Z" fill="#FACC15" />
+          <path d="M23 46C23 46 41 50 45 55L32 41Z" fill="#D97706" />
+          <circle cx="67" cy="36" r="4.5" fill="#1F1B18" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">MENZA<span>FOOD</span></span>
+          <span class="brand-sub">Házias Ízek · Fót</span>
+        </div>
+      </a>
 
-      // --- ICONS (SVG Definitions) ---
-      const Icons = {
-        Menu: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>,
-        X: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
-        ArrowRight: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
-        Utensils: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>,
-        Coffee: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>,
-        Sun: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>,
-        Soup: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21v-8a3 3 0 0 1 6 0v8"/><path d="M12 4v2"/><path d="M8 4v2"/><path d="M16 4v2"/></svg>,
-        Leaf: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.45 10a7 7 0 0 1-9.45 8Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
-        Star: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-        CalendarDays: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>,
-        MapPin: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
-        Phone: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
-        Mail: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
-        Clock: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
-        Facebook: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>,
-        UtensilsCrossed: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/></svg>,
-        ExternalLink: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
-      };
+      <nav class="desktop-nav" aria-label="Fő navigáció">
+        <a href="#menu" class="nav-link">Heti Menü</a>
+        <a href="#about" class="nav-link">Rólunk</a>
+        <a href="#contact" class="nav-link">Kapcsolat</a>
+      </nav>
 
-      // --- CONSTANTS ---
-      const DishType = {
-        SOUP: 'Leves',
-        MENU: 'Menü',
-        FOZELEK: 'Főzelék',
-        MAIN: 'Főétel',
-        DESSERT: 'Desszert',
-      };
+      <div class="header-actions">
+        <div id="header-open-status" class="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Betöltés…</span>
+        </div>
 
-      const WEEKLY_MENU = [
-        {
-          day: 'Hétfő',
-          soup: { name: 'Tárkonyos csirkeraguleves' },
-          menuItem: { name: 'Szezámmagos rántott csirkemell, rizi-bizi', price: 1890 },
-          fozelek: { name: 'Zöldbabfőzelék, sült virsli', price: 1490 },
-          extraMains: [
-            { name: 'Juhtúrós, lila hagymás roston csirkemell, petrezselymes burgonya', price: 1890 },
-            { name: 'Tejszínes, kukoricás, csirkés penne', price: 1790 },
-            { name: 'Paradicsomos húsgombóc, főtt burgonya', price: 1890 },
-            { name: 'Bakonyi sertéssült, tészta', price: 1890 },
-          ],
-          dessert: { name: 'Rizsfelfújt, baracklekvár', price: 890 }
-        },
-        {
-          day: 'Kedd',
-          soup: { name: 'Tavaszi zöldborsóleves' },
-          menuItem: { name: 'Vadas csirkemell tokány, makaróni', price: 1890 },
-          fozelek: { name: 'Paradicsomos káposztafőzelék, sertéssült', price: 1490 },
-          extraMains: [
-            { name: 'Cordon Bleu, vegyes köret', price: 1890 },
-            { name: 'Thai csirkés spagetti', price: 1790 },
-            { name: 'Székely káposzta', price: 1890 },
-            { name: 'Burgundi marharagu, burgonyakrokett', price: 2190 },
-          ],
-          dessert: { name: 'Eszterházy szelet', price: 890 }
-        },
-        {
-          day: 'Szerda',
-          soup: { name: 'Sertésraguleves' },
-          menuItem: { name: 'Carbonara spagetti', price: 1890 },
-          fozelek: { name: 'Zöldborsófőzelék, fasírt', price: 1490 },
-          extraMains: [
-            { name: 'Hawaii csirkemell, párolt rizs', price: 1890 },
-            { name: 'Fish & Chips', price: 1990 },
-            { name: 'Csülök pékné módra', price: 2190 },
-            { name: 'Mátrai borzas, steak burgonya', price: 1890 },
-          ],
-          dessert: { name: 'Somlói galuska / Túró kocka', price: 890 }
-        },
-        {
-          day: 'Csütörtök',
-          soup: { name: 'Kolbászos burgonyaleves' },
-          menuItem: { name: 'Csibe brassói', price: 1890 },
-          fozelek: { name: 'Sárgaborsófőzelék, sült debreceni', price: 1490 },
-          extraMains: [
-            { name: 'Körtés, camembertes roston csirkemell, vajas tört burgonya', price: 1890 },
-            { name: 'Rántott sajt, párolt rizs + tartármártás', price: 1890 },
-            { name: 'Rakott kelkáposzta', price: 1790 },
-            { name: 'Sült kacsacomb, hagymás tört burgonya + párolt káposzta', price: 2490 },
-          ],
-          dessert: { name: 'Gesztenyés szelet', price: 890 }
-        },
-        {
-          day: 'Péntek',
-          soup: { name: 'Májgombócleves' },
-          menuItem: { name: 'Rizses hús', price: 1890 },
-          fozelek: { name: 'Füstölt sajtos kelbimbófőzelék, rántott párizsi', price: 1490 },
-          extraMains: [
-            { name: 'Füstölt tarjás, paradicsomos roston csirkemell, kukoricás rizs', price: 1890 },
-            { name: 'Juhtúrós sztrapacska', price: 1990 },
-            { name: 'Lecsós szárnyasmáj, főtt burgonya', price: 1790 },
-            { name: 'Gyros tál (sült burgonya, kevert saláta, lila hagyma, joghurtos öntet)', price: 2190 },
-          ],
-          dessert: { name: 'Lekváros piskótatekercs / Orosz krémkocka', price: '690 / 890' }
-        }
-      ];
-
-      const OPENING_HOURS = [
-        { day: 'Hétfő', hours: '9:00 - 15:00' },
-        { day: 'Kedd', hours: '9:00 - 15:00' },
-        { day: 'Szerda', hours: '9:00 - 15:00' },
-        { day: 'Csütörtök', hours: '9:00 - 15:00' },
-        { day: 'Péntek', hours: '9:00 - 15:00' },
-        { day: 'Szombat-Vasárnap', hours: 'ZÁRVA' },
-      ];
-
-      const CONTACT_INFO = {
-        address: '2151 Fót, Csaba utca 16.',
-        phone: '+36 1 234 5678',
-        email: 'info@menzafood.hu',
-        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=2151+Fót,+Csaba+utca+16'
-      };
-
-      // --- UTILS ---
-      // Function to get current day name in Hungarian
-      const getCurrentDayName = () => {
-        const days = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'];
-        const todayIndex = new Date().getDay();
-        return days[todayIndex];
-      };
-
-      // --- COMPONENTS ---
-
-      const Logo = ({ className = "w-10 h-10" }) => {
-        return (
-          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-label="Menzafood Logo">
-            <circle cx="50" cy="50" r="48" fill="transparent" />
-            <path d="M50 10 C 30 10, 10 30, 10 50 C 10 70, 25 90, 50 90 C 75 90, 90 70, 90 50 C 90 40, 85 30, 80 25 L 85 35 L 95 35 L 80 20 C 70 12, 60 10, 50 10 Z" fill="#FACC15" />
-            <path d="M20 45 C 20 45, 40 50, 45 55 L 30 40 Z" fill="#EAB308" />
-            <circle cx="70" cy="35" r="5" fill="#374151" />
+        <button type="button" id="header-tray-btn" class="tray-trigger-btn" aria-controls="tray-drawer" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+            <path d="M7 2v20" />
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
           </svg>
-        );
-      };
+          <span>Tálcám</span>
+          <span id="header-tray-count" class="tray-count-badge">0</span>
+        </button>
 
-      const Header = () => {
-        const [isOpen, setIsOpen] = useState(false);
-        const toggleMenu = () => setIsOpen(!isOpen);
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-label="Menü megnyitása" aria-controls="mobile-nav-panel" aria-expanded="false">
+          <svg id="mobile-menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+          <svg id="mobile-menu-icon-close" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
 
-        const handleScroll = (e, id) => {
-          e.preventDefault();
-          setIsOpen(false);
-          if (id === 'top') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            const element = document.getElementById(id);
-            if (element) {
-              element.scrollIntoView({ behavior: 'smooth' });
-            }
-          }
-        };
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobile-nav-panel" class="mobile-nav-panel hidden" aria-label="Mobil navigáció">
+      <div class="container mobile-nav-links">
+        <a href="#menu" class="mobile-nav-link">Heti Menü</a>
+        <a href="#about" class="mobile-nav-link">Rólunk</a>
+        <a href="#contact" class="mobile-nav-link">Kapcsolat & Térkép</a>
+        <div id="mobile-open-status" class="mobile-status-row"></div>
+      </div>
+    </div>
+  </header>
 
-        const navLinks = [
-          { name: 'Heti Menü', id: 'menu' },
-          { name: 'Kapcsolat', id: 'contact' },
-        ];
+  <main>
+    <!-- Print-only header -->
+    <div class="print-header">
+      <h1>MenzaFood — Házias Ízek · Heti Éttermi Ajánlat</h1>
+      <p>2151 Fót, Csaba utca 16. · Nyitva: Hétfő–Péntek 9:00–15:00 · Tel: +36 1 234 5678 · info@menzafood.hu</p>
+    </div>
 
-        return (
-          <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm border-b border-gray-100">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-20">
-                {/* Logo Section */}
-                <div className="flex-shrink-0 flex items-center gap-3 cursor-pointer" onClick={(e) => handleScroll(e, 'top')}>
-                  <Logo className="w-12 h-12 text-yellow-400" />
-                  <span className="font-bold text-2xl tracking-tight text-slate-800">
-                    MENZA<span className="text-yellow-500">FOOD</span>
-                  </span>
-                </div>
+    <!-- Editorial Hero -->
+    <section class="hero" aria-label="MenzaFood bemutatkozás">
+      <div class="hero-media">
+        <img
+          src="assets/hero-bistro.jpg"
+          alt="Tárkonyos csirkeraguleves és szezámmagos rántott csirkemell rizi-bizivel a MenzaFood tölgyfa asztalán"
+          class="hero-img"
+          width="1376"
+          height="768"
+          fetchpriority="high"
+        />
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
 
-                {/* Desktop Navigation */}
-                <div className="hidden md:flex space-x-8 items-center">
-                  {navLinks.map((link) => (
-                    <button
-                      key={link.name}
-                      onClick={(e) => handleScroll(e, link.id)}
-                      className="text-slate-600 hover:text-yellow-600 font-medium transition-colors duration-200 text-sm uppercase tracking-wide bg-transparent border-none cursor-pointer"
-                    >
-                      {link.name}
-                    </button>
-                  ))}
-                  {/* About Us Button */}
-                  <button 
-                    onClick={(e) => handleScroll(e, 'about')}
-                    className="bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-6 py-2 rounded-full font-semibold transition-all transform hover:scale-105 shadow-md border-none cursor-pointer"
-                  >
-                    Rólunk
-                  </button>
-                </div>
+      <div class="container hero-content">
+        <p class="hero-eyebrow">2151 Fót, Csaba utca 16. · Önkiszolgáló étterem</p>
+        <h1 class="hero-title">
+          Házias ízek, <span class="hero-title-accent">szívvel-lélekkel</span>
+        </h1>
+        <p class="hero-subtitle">
+          Frissen főzött levesek, klasszikus főzelékek, ropogós frissensültek és házi desszertek várják minden hétköznap Fót szívében.
+        </p>
 
-                {/* Mobile Menu Button */}
-                <div className="md:hidden flex items-center">
-                  <button onClick={toggleMenu} className="text-slate-600 hover:text-slate-900 focus:outline-none p-2">
-                    {isOpen ? <Icons.X size={28} /> : <Icons.Menu size={28} />}
-                  </button>
-                </div>
-              </div>
-            </div>
+        <div class="hero-cta-group">
+          <a href="#menu" class="btn btn-primary" id="hero-menu-cta">
+            Heti menü megtekintése
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+          <button type="button" id="hero-print-btn" class="btn btn-ghost-light">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect width="12" height="8" x="6" y="14" />
+            </svg>
+            Nyomtatható étlap
+          </button>
+        </div>
 
-            {/* Mobile Dropdown */}
-            {isOpen && (
-              <div className="md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
-                <div className="px-4 pt-2 pb-6 space-y-2">
-                  {navLinks.map((link) => (
-                    <button
-                      key={link.name}
-                      onClick={(e) => handleScroll(e, link.id)}
-                      className="block w-full text-left px-3 py-3 rounded-md text-base font-medium text-slate-700 hover:bg-yellow-50 hover:text-yellow-600"
-                    >
-                      {link.name}
-                    </button>
-                  ))}
-                   <button
-                      onClick={(e) => handleScroll(e, 'about')}
-                      className="block w-full text-left px-3 py-3 rounded-md text-base font-medium text-slate-700 hover:bg-yellow-50 hover:text-yellow-600"
-                    >
-                      Rólunk
-                    </button>
-                </div>
-              </div>
-            )}
-          </header>
-        );
-      };
+        <dl class="hero-facts">
+          <div class="hero-fact">
+            <dt>Nyitvatartás</dt>
+            <dd>H–P 9:00–15:00</dd>
+          </div>
+          <div class="hero-fact">
+            <dt>Napi ajánlatok</dt>
+            <dd>Főételek 1 490 Ft-tól</dd>
+          </div>
+          <div class="hero-fact">
+            <dt>Elvitel</dt>
+            <dd>+150 Ft / adag</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
 
-      const Hero = () => {
-        const scrollToMenu = (e) => {
-          e.preventDefault();
-          const menuSection = document.getElementById('menu');
-          if (menuSection) {
-            menuSection.scrollIntoView({ behavior: 'smooth' });
-          }
-        };
+    <!-- Interactive Weekly Menu Hub -->
+    <section id="menu" class="menu-section" aria-labelledby="menu-heading">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <p class="section-kicker">Friss és változatos minden hétköznap</p>
+            <h2 id="menu-heading" class="section-title">Heti Ajánlatunk</h2>
+            <p id="budapest-date-line" class="section-date-line"></p>
+          </div>
 
-        return (
-          <section className="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center overflow-hidden">
-            <div className="absolute inset-0 z-0">
-              <img
-                src="https://scontent-vie1-1.xx.fbcdn.net/v/t39.30808-6/495166168_684800084450488_6442276070807475047_n.png?_nc_cat=105&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=Y7mXXvz0YaYQ7kNvwEpJ2qW&_nc_oc=AdlVrNDu7K92YZ5oBkxxwCXl9MPQnVjKTobvJeU4dIXmszDnQiDX__DUIpQM7ZGla8U&_nc_zt=23&_nc_ht=scontent-vie1-1.xx&_nc_gid=kkcpYD7EdC81q0Cms2zxVg&oh=00_AfpmRexnSdTc3ouqZ2nTMbIBcDu1nc-XeRlFL5aqId5oCw&oe=6966E259"
-                alt="Menzafood Étterem Külső"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-slate-900/60"></div>
-            </div>
-
-            <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-              <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 drop-shadow-xl">
-                Házias ízek, <span className="text-yellow-400">szívvel-lélekkel</span>
-              </h1>
-              <p className="text-lg md:text-xl text-gray-100 mb-10 max-w-2xl mx-auto font-light leading-relaxed drop-shadow-md">
-                Nálunk mindenki megtalálja a kedvencét: levesek, főzelékek, rántott húsok és finom desszertek várják minden hétköznap.
-              </p>
-              
-              <button 
-                onClick={scrollToMenu}
-                type="button"
-                className="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold py-4 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg border-2 border-transparent hover:border-yellow-200 cursor-pointer"
-              >
-                Heti Menü Megtekintése
-                <Icons.ArrowRight size={20} />
+          <div class="menu-header-tools">
+            <div class="view-toggle" role="group" aria-label="Menü nézet választó">
+              <button type="button" id="view-daily-btn" class="view-toggle-btn is-active" aria-pressed="true">
+                Napi részletes nézet
+              </button>
+              <button type="button" id="view-weekly-btn" class="view-toggle-btn" aria-pressed="false">
+                Teljes heti kínálat (H–P)
               </button>
             </div>
-          </section>
-        );
-      };
-
-      const AboutSection = () => {
-        return (
-          <section id="about" className="py-20 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                
-                {/* Text Content */}
-                <div className="space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold tracking-wide uppercase">
-                    <Icons.UtensilsCrossed size={16} />
-                    Önkiszolgáló Étterem
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
-                    MenzaFood: Ahol az ebéd <span className="text-yellow-500">otthonra talál</span>
-                  </h2>
-                  <p className="text-slate-600 leading-relaxed text-lg">
-                    Üdvözöljük a MenzaFood-ban! Családias hangulatú önkiszolgáló éttermünk Fót szívében várja vendégeit. Célunk, hogy a rohanó hétköznapokban is biztosítsuk a minőségi, házias ízeket, legyen szó egy gyors ebédről vagy egy kényelmes étkezésről.
-                  </p>
-                  <p className="text-slate-600 leading-relaxed text-lg">
-                    Belső terünk tökéletes helyszínt biztosít egy jó ebédhez. Térjen be hozzánk egy finom levesre, frissensültre vagy egy kiválló desszertre!
-                  </p>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                    <div className="flex items-center gap-3 p-4 bg-stone-50 rounded-xl border border-stone-100">
-                      <div className="bg-orange-100 p-2 rounded-lg text-orange-600">
-                        <Icons.Coffee size={24} />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-slate-800">Kávé & Desszert</h4>
-                        <p className="text-sm text-slate-500">Helyben fogyasztásra</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Image Grid / Visuals */}
-                <div className="relative">
-                  <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-xl">
-                    {/* CHANGED IMAGE TO INTERIOR SHOT */}
-                    <img 
-                      src="https://lh3.googleusercontent.com/p/AF1QipNWWPf9WWRAphy0zHDjDcZWXLYVygr_uiu7Gd9C=s680-w680-h510-rw" 
-                      alt="MenzaFood belső tér" 
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                  {/* Decorative element */}
-                  <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg hidden md:flex">
-                    <span className="text-slate-900 font-bold text-center text-xs leading-tight">
-                      Friss<br/>Alapanyagok
-                    </span>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </section>
-        );
-      };
-
-      const MenuItemRow = ({ type, name, price, icon, highlight }) => (
-        <div className={`flex flex-col py-3 border-b border-gray-100 last:border-0 ${highlight ? 'bg-yellow-50/50 -mx-4 px-4 sm:-mx-6 sm:px-6' : ''}`}>
-          <div className="flex justify-between items-start gap-2">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                {icon}
-                {type}
-              </div>
-              <div className="text-slate-700 font-medium leading-relaxed text-sm sm:text-base">{name}</div>
-            </div>
-            {price && (
-              <div className="text-emerald-600 font-bold whitespace-nowrap text-sm mt-1 sm:mt-0">
-                {price} Ft
-              </div>
-            )}
+            <button type="button" id="menu-print-btn" class="btn btn-outline btn-sm no-print">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect width="12" height="8" x="6" y="14" />
+              </svg>
+              Nyomtatás
+            </button>
           </div>
         </div>
-      );
 
-      const MenuCard = ({ data, isToday }) => {
-        return (
-          <div className={`bg-white rounded-2xl shadow-sm transition-all duration-300 overflow-hidden border flex flex-col h-full relative ${isToday ? 'border-yellow-400 ring-4 ring-yellow-400/30 transform sm:-translate-y-2 shadow-xl z-10' : 'border-gray-100 hover:shadow-lg'}`}>
-            
-            {isToday && (
-              <div className="absolute top-0 right-0 bg-yellow-400 text-slate-900 text-xs font-bold px-3 py-1 z-20 rounded-bl-lg uppercase tracking-wide">
-                Mai Ajánlat
+        <!-- Search, Category Chips & Allergen Exclusion Toolbar -->
+        <div class="menu-toolbar no-print">
+          <div class="toolbar-top">
+            <div class="search-field-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <label for="menu-search" class="sr-only">Keresés az ételek között az egész héten</label>
+              <input
+                type="search"
+                id="menu-search"
+                class="search-input"
+                placeholder="Keresés a teljes heti menüben (pl. tarkonyos, fozelek, csulok)…"
+                autocomplete="off"
+              />
+              <button type="button" id="clear-search-btn" class="clear-search-btn hidden" aria-label="Keresés törlése">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="allergen-toggle-btn"
+              class="allergen-toggle-btn"
+              aria-expanded="false"
+              aria-controls="allergen-panel"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              <span>Allergén kizárás</span>
+              <span id="allergen-active-badge" class="allergen-count-badge hidden">0</span>
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="category-chips" role="group" aria-label="Kategória szűrő" id="category-chips">
+            <button type="button" class="chip-btn is-active" data-category="ALL" aria-pressed="true">Mind</button>
+            <button type="button" class="chip-btn" data-category="Leves" aria-pressed="false">Leves</button>
+            <button type="button" class="chip-btn" data-category="Menü" aria-pressed="false">Menü</button>
+            <button type="button" class="chip-btn" data-category="Főzelék" aria-pressed="false">Főzelék</button>
+            <button type="button" class="chip-btn" data-category="Főétel" aria-pressed="false">Főétel</button>
+            <button type="button" class="chip-btn" data-category="Desszert" aria-pressed="false">Desszert</button>
+          </div>
+
+          <!-- Collapsible Allergen Exclusion Panel -->
+          <div id="allergen-panel" class="allergen-panel hidden" aria-label="Kizárandó allergének">
+            <div class="allergen-panel-header">
+              <p class="allergen-panel-desc">
+                Jelölje be a kerülendő összetevőket — az ezeket tartalmazó ételek automatikusan elrejtésre kerülnek:
+              </p>
+              <button type="button" id="clear-allergens-btn" class="link-reset-btn hidden">Összes törlése</button>
+            </div>
+            <div id="allergen-options" class="allergen-options"></div>
+          </div>
+
+          <!-- Active Filter Summary -->
+          <div id="filter-status-bar" class="filter-status-bar hidden" aria-live="polite">
+            <span id="filter-result-text"></span>
+            <button type="button" id="reset-all-filters-btn" class="link-reset-btn">Minden szűrő törlése</button>
+          </div>
+        </div>
+
+        <!-- Day Tabs (Visible in Daily View when not searching across all days) -->
+        <div id="day-tabs-wrap" class="day-tabs-wrap no-print">
+          <div class="day-tabs" role="tablist" aria-label="Hétköznapok" id="day-tabs"></div>
+        </div>
+
+        <!-- Dynamic Menu Mount Point -->
+        <div id="menu-container" class="menu-container"></div>
+
+        <p class="menu-disclaimer">
+          * Az ételek allergén tartalmáról kérjük érdeklődjön a kiszolgálópultnál. A feltüntetett allergén szűrés tájékoztató jellegű; a változtatás jogát fenntartjuk.
+        </p>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section" aria-labelledby="about-heading">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <span class="about-pill">Önkiszolgáló étterem · Fót</span>
+          <h2 id="about-heading" class="section-title">
+            MenzaFood: Ahol az ebéd <span class="text-paprika">otthonra talál</span>
+          </h2>
+          <p class="about-lead">
+            Üdvözöljük a MenzaFood-ban! Családias hangulatú önkiszolgáló éttermünk Fót szívében várja vendégeit. Célunk, hogy a rohanó hétköznapokban is biztosítsuk a minőségi, házias ízeket, legyen szó egy gyors ebédről vagy egy kényelmes helyben fogyasztásról.
+          </p>
+          <p class="about-body">
+            Világos, barátságos belső terünk tökéletes helyszínt nyújt egy nyugodt ebédhez, de ha siet, minden fogásunkat elvitelre is kérheti. Térjen be hozzánk egy tartalmas levesre, frissensültre vagy egy kiváló házi desszertre!
+          </p>
+
+          <div class="about-highlights">
+            <div class="about-feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                  <line x1="6" x2="6" y1="2" y2="4" />
+                  <line x1="10" x2="10" y1="2" y2="4" />
+                  <line x1="14" x2="14" y1="2" y2="4" />
+                </svg>
               </div>
-            )}
-
-            {/* Card Header */}
-            <div className={`px-6 py-4 flex justify-between items-center relative overflow-hidden ${isToday ? 'bg-slate-900' : 'bg-slate-800'}`}>
-               {/* Abstract BG Pattern */}
-               <div className="absolute top-0 right-0 p-4 opacity-10">
-                  <Icons.Utensils size={64} color="white" />
-               </div>
-              <h3 className="text-white font-bold text-xl relative z-10 flex items-center gap-2">
-                {data.day}
-              </h3>
-              <div className="flex gap-1 relative z-10">
-                <div className="w-2 h-2 rounded-full bg-yellow-400"></div>
-                <div className="w-2 h-2 rounded-full bg-yellow-400/60"></div>
+              <div>
+                <h3>Kávé &amp; Desszert</h3>
+                <p>Helyben fogyasztásra, frissen főzve</p>
               </div>
             </div>
 
-            {/* Card Body */}
-            <div className="p-4 sm:p-6 flex-grow flex flex-col space-y-1">
-              <MenuItemRow 
-                type={DishType.SOUP} 
-                name={data.soup.name} 
-                icon={<Icons.Soup size={14} className="text-emerald-500" />} 
-              />
-              
-              <MenuItemRow 
-                type={DishType.MENU} 
-                name={data.menuItem.name}
-                price={data.menuItem.price}
-                highlight
-                icon={<Icons.Star size={14} className="text-yellow-500" />} 
-              />
-
-              <MenuItemRow 
-                type={DishType.FOZELEK} 
-                name={data.fozelek.name}
-                price={data.fozelek.price}
-                icon={<Icons.Leaf size={14} className="text-green-600" />} 
-              />
-
-              {data.extraMains.map((main, idx) => (
-                 <MenuItemRow 
-                 key={idx}
-                 type={DishType.MAIN} 
-                 name={main.name}
-                 price={main.price}
-                 icon={<Icons.Utensils size={14} className="text-orange-400" />} 
-               />
-              ))}
-
-               <MenuItemRow 
-                type={DishType.DESSERT} 
-                name={data.dessert.name}
-                price={data.dessert.price}
-                icon={<Icons.Coffee size={14} className="text-rose-400" />} 
-              />
+            <div class="about-feature-card">
+              <div class="feature-icon feature-icon-herb" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z" />
+                  <path d="M7 21v-8a3 3 0 0 1 6 0v8" />
+                  <path d="M12 4v2" />
+                  <path d="M8 4v2" />
+                  <path d="M16 4v2" />
+                </svg>
+              </div>
+              <div>
+                <h3>Friss alapanyagok</h3>
+                <p>Minden hétköznap helyben készítve</p>
+              </div>
             </div>
           </div>
-        );
-      };
+        </div>
 
-      const WeeklyMenuSection = () => {
-        const todayName = getCurrentDayName();
+        <div class="about-media">
+          <figure class="about-figure">
+            <img
+              src="assets/interior-bistro.jpg"
+              alt="A MenzaFood világos, tölgyfa asztalokkal berendezett fóti éttermi belseje"
+              class="about-img"
+              width="1200"
+              height="896"
+              loading="lazy"
+            />
+            <figcaption class="about-badge">
+              <strong>Fót szívében</strong>
+              <span>Csaba utca 16.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        return (
-          <section id="menu" className="py-20 bg-stone-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-16">
-                <span className="text-emerald-600 font-semibold tracking-wider uppercase text-sm mb-2 block">
-                  Friss és Változatos
-                </span>
-                <h2 className="text-4xl font-bold text-slate-800 flex items-center justify-center gap-3">
-                  <Icons.CalendarDays className="text-yellow-400" size={32} />
-                  Heti Ajánlatunk
-                </h2>
-                <div className="w-24 h-1 bg-yellow-400 mx-auto mt-6 rounded-full"></div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8">
-                {WEEKLY_MENU.map((dailyMenu) => (
-                  <div key={dailyMenu.day} className="h-full">
-                    <MenuCard data={dailyMenu} isToday={dailyMenu.day === todayName} />
-                  </div>
-                ))}
-              </div>
-              
-              <div className="mt-12 text-center">
-                  <p className="text-slate-500 text-sm italic">
-                      * Az ételek allergén tartalmáról kérjük érdeklődjön a kiszolgálópultnál. A változtatás jogát fenntartjuk.
-                  </p>
-              </div>
-            </div>
-          </section>
-        );
-      };
-
-      const Footer = () => {
-        return (
-          <footer id="contact" className="bg-slate-900 text-slate-300 py-16">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-                
-                {/* Brand Info */}
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3 text-white">
-                    <Logo className="w-10 h-10 text-yellow-400" />
-                    <span className="font-bold text-2xl tracking-tight">
-                      MENZA<span className="text-yellow-400">FOOD</span>
-                    </span>
-                  </div>
-                  <p className="text-slate-400 leading-relaxed max-w-xs">
-                    Házias ételek, barátságos kiszolgálás és hangulatos környezet várja vendégeinket minden hétköznap.
-                  </p>
-                  <div className="pt-4">
-                      <button 
-                        onClick={(e) => e.preventDefault()} 
-                        className="inline-flex items-center gap-2 text-yellow-400 hover:text-white transition-colors cursor-pointer bg-transparent border-none"
-                      >
-                          <Icons.Facebook size={20} />
-                          <span>Kövess minket Facebookon</span>
-                      </button>
-                  </div>
-                </div>
-
-                {/* Contact Info & MAPS */}
-                <div>
-                  <h3 className="text-white font-bold text-lg mb-6 border-b border-slate-700 pb-2 inline-block">
-                    Elérhetőség & Térkép
-                  </h3>
-                  
-                  {/* Google Maps Link Block */}
-                  <a 
-                    href={CONTACT_INFO.googleMapsUrl} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="block mb-6 group"
-                    title="Megnyitás Google Térképen"
-                  >
-                    <div className="bg-slate-800 rounded-lg p-1 border border-slate-700 hover:border-yellow-500 transition-colors">
-                        <div className="bg-emerald-100 rounded h-32 w-full flex items-center justify-center relative overflow-hidden map-hover transition-transform duration-300">
-                             {/* Simulated Map Background */}
-                             <div className="absolute inset-0 bg-slate-200" style={{backgroundImage: 'url("https://maps.googleapis.com/maps/api/staticmap?center=47.608,19.206&zoom=15&size=400x200&sensor=false&visual_refresh=true&style=feature:all|element:all|saturation:-100&key=YOUR_KEY_HERE")'}}></div>
-                             {/* Fallback pattern if static map fails (likely due to no key) - using CSS pattern */}
-                             <div className="absolute inset-0 opacity-20" style={{backgroundImage: 'radial-gradient(#4b5563 1px, transparent 1px)', backgroundSize: '10px 10px'}}></div>
-                             
-                             <div className="relative z-10 flex flex-col items-center gap-2">
-                                <div className="bg-red-500 text-white p-2 rounded-full shadow-lg animate-bounce">
-                                    <Icons.MapPin size={24} />
-                                </div>
-                                <span className="bg-white/90 text-slate-900 text-xs font-bold px-2 py-1 rounded shadow">Kattints a térképhez</span>
-                             </div>
-                        </div>
-                    </div>
-                  </a>
-
-                  <ul className="space-y-4">
-                    <li className="flex items-start gap-3">
-                      <Icons.MapPin className="text-emerald-500 mt-1 flex-shrink-0" size={20} />
-                      <a 
-                        href={CONTACT_INFO.googleMapsUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="hover:text-yellow-400 transition-colors"
-                      >
-                        {CONTACT_INFO.address}
-                        <span className="block text-xs text-slate-500 mt-0.5 flex items-center gap-1">
-                          <Icons.ExternalLink size={10} /> Útvonaltervezés
-                        </span>
-                      </a>
-                    </li>
-                    <li className="flex items-center gap-3">
-                      <Icons.Phone className="text-emerald-500 flex-shrink-0" size={20} />
-                      <a href={`tel:${CONTACT_INFO.phone}`} className="hover:text-white transition-colors">
-                        {CONTACT_INFO.phone}
-                      </a>
-                    </li>
-                    <li className="flex items-center gap-3">
-                      <Icons.Mail className="text-emerald-500 flex-shrink-0" size={20} />
-                      <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-white transition-colors">
-                        {CONTACT_INFO.email}
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* Opening Hours */}
-                <div>
-                  <h3 className="text-white font-bold text-lg mb-6 border-b border-slate-700 pb-2 inline-block">
-                    Nyitvatartás
-                  </h3>
-                  <ul className="space-y-2">
-                    {OPENING_HOURS.map((item) => (
-                      <li key={item.day} className="flex justify-between border-b border-slate-800 pb-2 last:border-0">
-                        <span className="text-slate-400">{item.day}</span>
-                        <span className={`font-medium ${item.hours === 'ZÁRVA' ? 'text-red-400' : 'text-emerald-400'}`}>
-                          {item.hours}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex items-center gap-2 text-sm text-slate-500 bg-slate-800 p-3 rounded-lg">
-                      <Icons.Clock size={16} />
-                      <span>Ebédidőben a legforgalmasabb: 12:00 - 13:00</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-16 pt-8 border-t border-slate-800 text-center text-slate-500 text-sm">
-                <p>&copy; {new Date().getFullYear()} Menzafood. Minden jog fenntartva.</p>
-              </div>
-            </div>
-          </footer>
-        );
-      };
-
-      function App() {
-        return (
-          <div className="min-h-screen bg-stone-50 flex flex-col font-sans">
-            <Header />
-            <main className="flex-grow">
-              <Hero />
-              <AboutSection />
-              <WeeklyMenuSection />
-            </main>
-            <Footer />
+  <!-- Contact, Custom SVG Neighborhood Map & Opening Hours -->
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Info -->
+        <div class="footer-brand-col">
+          <div class="footer-brand">
+            <svg class="brand-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="50" cy="50" r="46" fill="#2D2621" stroke="#EAB308" stroke-width="3" />
+              <path d="M50 14C31 14 15 30 15 50C15 69 29 86 50 86C71 86 85 69 85 50C85 41 81 33 76 28L81 37L89 37L76 23C68 17 59 14 50 14Z" fill="#FACC15" />
+              <path d="M23 46C23 46 41 50 45 55L32 41Z" fill="#D97706" />
+              <circle cx="67" cy="36" r="4.5" fill="#1F1B18" />
+            </svg>
+            <span class="brand-name brand-name-light">MENZA<span>FOOD</span></span>
           </div>
-        );
-      }
+          <p class="footer-desc">
+            Házias ételek, barátságos kiszolgálás és hangulatos környezet várja vendégeinket minden hétköznap Fóton.
+          </p>
+          <a
+            href="https://www.facebook.com/search/top?q=MenzaFood%20F%C3%B3t"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-social-link"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            </svg>
+            Kövess minket Facebookon
+          </a>
+        </div>
 
-      const root = ReactDOM.createRoot(document.getElementById('root'));
-      root.render(<App />);
-    </script>
-  </body>
+        <!-- Custom SVG Neighborhood Map & Contact -->
+        <div>
+          <h3 class="footer-heading">Elérhetőség &amp; Térkép</h3>
+
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=2151+F%C3%B3t,+Csaba+utca+16"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="map-card no-print"
+            aria-label="MenzaFood térkép: 2151 Fót, Csaba utca 16. — Megnyitás Google Térképen"
+          >
+            <svg class="neighborhood-map-svg" viewBox="0 0 420 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fót, Csaba utca 16. környéktérkép">
+              <!-- Base land -->
+              <rect width="420" height="210" fill="#F4EDE2" />
+              <!-- Green neighborhood parks -->
+              <path d="M18 20 C 70 15, 115 26, 128 66 L 20 82 Z" fill="#DDE8D2" />
+              <rect x="292" y="132" width="110" height="62" rx="12" fill="#DDE8D2" />
+              <circle cx="334" cy="46" r="24" fill="#E3ECD9" />
+
+              <!-- City blocks -->
+              <rect x="148" y="22" width="112" height="58" rx="6" fill="#EAE0D1" />
+              <rect x="34" y="108" width="92" height="78" rx="6" fill="#EAE0D1" />
+              <rect x="156" y="114" width="108" height="72" rx="6" fill="#EAE0D1" />
+
+              <!-- Secondary streets -->
+              <path d="M0 95 L 420 88" stroke="#FFFDF9" stroke-width="11" />
+              <path d="M138 0 L 146 210" stroke="#FFFDF9" stroke-width="10" />
+              <path d="M276 0 L 284 210" stroke="#FFFDF9" stroke-width="10" />
+              <path d="M0 192 L 420 192" stroke="#FFFDF9" stroke-width="9" />
+
+              <!-- Main road (Kossuth Lajos út) -->
+              <path d="M-10 38 Q 180 12 430 42" stroke="#FFFFFF" stroke-width="16" />
+              <path d="M-10 38 Q 180 12 430 42" stroke="#E5C896" stroke-width="1.5" stroke-dasharray="6 5" />
+
+              <!-- Highlighted Csaba utca -->
+              <path d="M142 93 L 280 90" stroke="#FDE68A" stroke-width="12" stroke-linecap="round" />
+
+              <!-- Street Labels -->
+              <text x="48" y="34" fill="#6F655A" font-size="10" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Kossuth Lajos út</text>
+              <text x="172" y="96" fill="#43382E" font-size="10" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Csaba utca 16.</text>
+              <text x="316" y="167" fill="#4D6846" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Fót központ</text>
+              <text x="152" y="168" fill="#8A7F72" font-size="9" font-family="Plus Jakarta Sans, sans-serif" transform="rotate(-90 152 168)">Dózsa György út</text>
+
+              <!-- Compass badge -->
+              <g transform="translate(382, 26)">
+                <circle cx="0" cy="0" r="13" fill="#FFFDF9" stroke="#D8CEC0" />
+                <path d="M0 -8 L3.5 3 L0 0.5 L-3.5 3 Z" fill="#C2410C" />
+                <text x="0" y="9.5" text-anchor="middle" fill="#6F655A" font-size="7" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">É</text>
+              </g>
+
+              <!-- Location Pin -->
+              <g transform="translate(212, 74)">
+                <ellipse cx="0" cy="20" rx="11" ry="4" fill="rgba(31,27,24,0.22)" />
+                <path d="M0 -18 C -10 -18 -17 -10 -17 0 C -17 11 0 21 0 21 C 0 21 17 11 17 0 C 17 -10 10 -18 0 -18 Z" fill="#C2410C" stroke="#FFFDF9" stroke-width="2.5" />
+                <circle cx="0" cy="-1" r="6" fill="#FACC15" />
+              </g>
+
+              <!-- Label pill on pin -->
+              <g transform="translate(212, 34)">
+                <rect x="-56" y="-12" width="112" height="22" rx="11" fill="#1F1B18" />
+                <text x="0" y="3" text-anchor="middle" fill="#FFFDF9" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">MenzaFood · Fót</text>
+              </g>
+            </svg>
+            <div class="map-card-overlay">
+              <span>Megnyitás Google Térképen</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" x2="21" y1="14" y2="3" />
+              </svg>
+            </div>
+          </a>
+
+          <ul class="contact-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <a href="https://www.google.com/maps/search/?api=1&query=2151+F%C3%B3t,+Csaba+utca+16" target="_blank" rel="noopener noreferrer">
+                2151 Fót, Csaba utca 16.
+              </a>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <a href="tel:+3612345678">+36 1 234 5678</a>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <a href="mailto:info@menzafood.hu">info@menzafood.hu</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Opening Hours -->
+        <div>
+          <div class="footer-hours-head">
+            <h3 class="footer-heading">Nyitvatartás</h3>
+            <span id="footer-open-status" class="footer-status-badge"></span>
+          </div>
+          <ul id="opening-hours-list" class="hours-list"></ul>
+          <div class="peak-hours-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Ebédidőben a legforgalmasabb: 12:00 – 13:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="copyright-year">2026</span> MenzaFood — Házias Ízek. Minden jog fenntartva.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Summary Bar (Ebédkalkulátor) -->
+  <div id="tray-summary-bar" class="tray-summary-bar hidden no-print" role="region" aria-label="Ebédkalkulátor gyors összegző">
+    <div class="container tray-summary-inner">
+      <div class="tray-summary-info">
+        <span class="tray-summary-title">Tálcám</span>
+        <span id="summary-bar-details" class="tray-summary-details">0 adag</span>
+      </div>
+      <div class="tray-summary-actions">
+        <span id="summary-bar-total" class="tray-summary-total">0 Ft</span>
+        <button type="button" id="summary-open-drawer-btn" class="btn btn-primary btn-sm">
+          Tálca megnyitása
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Drawer Backdrop & Drawer -->
+  <div id="tray-backdrop" class="tray-backdrop hidden no-print" aria-hidden="true"></div>
+
+  <aside
+    id="tray-drawer"
+    class="tray-drawer hidden no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tray-drawer-title"
+  >
+    <div class="tray-drawer-header">
+      <div>
+        <p class="tray-drawer-kicker">Ebédkalkulátor</p>
+        <h2 id="tray-drawer-title" class="tray-drawer-title">Tálcám</h2>
+      </div>
+      <button type="button" id="tray-close-btn" class="icon-close-btn" aria-label="Tálca bezárása">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="tray-drawer-body" class="tray-drawer-body"></div>
+
+    <div id="tray-drawer-footer" class="tray-drawer-footer">
+      <label class="takeaway-toggle" for="takeaway-checkbox">
+        <input type="checkbox" id="takeaway-checkbox" />
+        <span class="takeaway-label-text">
+          <strong>Elviteles csomagolás</strong>
+          <small>+150 Ft / adag (<span id="takeaway-fee-preview">0 Ft</span>)</small>
+        </span>
+      </label>
+
+      <div class="tray-totals">
+        <div class="tray-total-row">
+          <span>Ételek összege</span>
+          <span id="tray-food-subtotal">0 Ft</span>
+        </div>
+        <div id="tray-packaging-row" class="tray-total-row hidden">
+          <span>Csomagolás (<span id="tray-packaging-qty">0</span> × 150 Ft)</span>
+          <span id="tray-packaging-subtotal">0 Ft</span>
+        </div>
+        <div class="tray-total-row tray-grand-total">
+          <span>Végösszeg</span>
+          <span id="tray-grand-total">0 Ft</span>
+        </div>
+      </div>
+
+      <div class="tray-drawer-actions">
+        <button type="button" id="copy-tray-btn" class="btn btn-primary btn-block">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span id="copy-tray-label">Lista másolása vágólapra</span>
+        </button>
+        <button type="button" id="clear-tray-btn" class="btn btn-outline btn-block">
+          Tálca ürítése
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="app.js" defer></script>
+</body>
 </html>
